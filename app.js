@@ -3787,12 +3787,6 @@ var focusArmed = false;
 function focusActive() {
 return !!(document.fullscreenElement || document.webkitFullscreenElement);
 }
-function releaseOrientation() {
-try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
-try { if (screen.unlockOrientation) screen.unlockOrientation(); } catch (e) {}
-try { if (screen.mozUnlockOrientation) screen.mozUnlockOrientation(); } catch (e) {}
-try { if (screen.msUnlockOrientation) screen.msUnlockOrientation(); } catch (e) {}
-}
 async function grabWake() {
 try {
 if ('wakeLock' in navigator && !wakeLock && document.visibilityState === 'visible') {
@@ -3806,23 +3800,21 @@ try { if (wakeLock) wakeLock.release(); } catch (e) {}
 wakeLock = null;
 }
 async function enterFocus() {
-if (!canFull) return false;
-const el = document.documentElement;
+var el = document.documentElement;
 try {
 if (!focusActive()) {
 if (el.requestFullscreen) await el.requestFullscreen({ navigationUI: 'hide' });
 else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
 }
 } catch (e) {}
-document.documentElement.classList.toggle('wnl-focus', state.focus);
-if (state.focus) grabWake();
+document.documentElement.classList.add('bpl-focus');
+grabWake();
 focusSync();
-return focusActive();
 }
 function exitFocus() {
 try { if (document.exitFullscreen && document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
 try { if (document.webkitExitFullscreen && document.webkitFullscreenElement) document.webkitExitFullscreen(); } catch (e) {}
-document.documentElement.classList.remove('wnl-focus');
+document.documentElement.classList.remove('bpl-focus');
 dropWake();
 focusSync();
 }
@@ -3864,15 +3856,17 @@ document.documentElement.appendChild(b);
 b.addEventListener('click', focusToggle);
 focusSync();
 }
-document.addEventListener('fullscreenchange', function () { focusSync(); });
-document.addEventListener('webkitfullscreenchange', function () { focusSync(); });
-document.addEventListener('webkitfullscreenchange', function () { focusSync(); });
-});
-document.addEventListener('webkitfullscreenchange', function () { focusSync(); });
-document.addEventListener('visibilitychange', function () {
-if (document.visibilityState === 'visible') {
-if (state.focus) grabWake();
+function focusLost() {
+if (focusActive()) return;
+focusArmed = false;
+document.documentElement.classList.remove('bpl-focus');
+dropWake();
+focusSync();
 }
+document.addEventListener('fullscreenchange', function () { focusLost(); focusSync(); });
+document.addEventListener('webkitfullscreenchange', function () { focusLost(); focusSync(); });
+document.addEventListener('visibilitychange', function () {
+if (document.visibilityState === 'visible' && focusArmed) grabWake();
 });
 document.addEventListener('DOMContentLoaded', init);
 window.addEventListener('beforeunload', doSaveState);
