@@ -3762,6 +3762,7 @@ mixer.updateLiveMaster(); saveState();
 document.querySelectorAll('.lang-btn').forEach(function (btn) {
 btn.addEventListener('click', function () { state.lang = btn.dataset.lang; applyI18n(); saveState(); });
 });
+focusBuild();
 applyI18n();
 updateSamplerPlayBtn();
 updSynthPlayer();
@@ -3781,6 +3782,112 @@ mixer.saveAudio();
 saveState();
 toast(t('mixAdded'));
 }
+var wakeLock = null;
+var focusArmed = false;
+function focusActive() {
+return !!(document.fullscreenElement || document.webkitFullscreenElement);
+}
+function releaseOrientation() {
+try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
+try { if (screen.unlockOrientation) screen.unlockOrientation(); } catch (e) {}
+try { if (screen.mozUnlockOrientation) screen.mozUnlockOrientation(); } catch (e) {}
+try { if (screen.msUnlockOrientation) screen.msUnlockOrientation(); } catch (e) {}
+}
+async function grabWake() {
+try {
+if ('wakeLock' in navigator && !wakeLock && document.visibilityState === 'visible') {
+wakeLock = await navigator.wakeLock.request('screen');
+wakeLock.addEventListener('release', function () { wakeLock = null; });
+}
+} catch (e) { wakeLock = null; }
+}
+function dropWake() {
+try { if (wakeLock) wakeLock.release(); } catch (e) {}
+wakeLock = null;
+}
+async function enterFocus() {
+var el = document.documentElement;
+try {
+if (!focusActive()) {
+if (el.requestFullscreen) await el.requestFullscreen({ navigationUI: 'hide' });
+else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+}
+} catch (e) {}
+try {
+if (screen.orientation && screen.orientation.lock) {
+await screen.orientation.lock('landscape');
+}
+} catch (e) {}
+document.documentElement.classList.add('bpl-focus');
+if (focusArmed) grabWake();
+focusSync();
+return focusActive();
+}
+function exitFocus() {
+try {
+if (document.exitFullscreen && document.fullscreenElement) document.exitFullscreen();
+} catch (e) {}
+try {
+if (document.webkitExitFullscreen && document.webkitFullscreenElement) document.webkitExitFullscreen();
+} catch (e) {}
+document.documentElement.classList.remove('bpl-focus');
+dropWake();
+releaseOrientation();
+focusSync();
+}
+function focusSync() {
+var b = $('focusBtn');
+if (!b) return;
+var on = focusArmed && focusActive();
+b.classList.toggle('active', on);
+b.setAttribute('aria-pressed', on ? 'true' : 'false');
+b.setAttribute('aria-label', 'Focus mode');
+b.title = 'Focus mode';
+}
+function focusToggle() {
+focusArmed = !focusArmed;
+if (focusArmed) enterFocus(); else exitFocus();
+}
+function focusBuild() {
+if ($('focusBtn')) return;
+var coarse = false;
+try { if (matchMedia('(pointer: coarse)').matches) coarse = true; } catch (e) {}
+var ua = navigator.userAgent || '';
+var mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(ua);
+var small = Math.min(window.screen.width || 10000, window.screen.height || 10000) < 900;
+if (!coarse && !mobile && !small) return;
+var b = document.createElement('button');
+b.id = 'focusBtn';
+b.type = 'button';
+b.className = 'focus-btn';
+b.setAttribute('aria-label', 'Focus mode');
+b.title = 'Focus mode';
+b.innerHTML =
+'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+'<polyline points="4,10 4,4 10,4"/>' +
+'<polyline points="14,4 20,4 20,10"/>' +
+'<polyline points="20,14 20,20 14,20"/>' +
+'<polyline points="10,20 4,20 4,14"/>' +
+'</svg>';
+document.documentElement.appendChild(b);
+b.addEventListener('click', focusToggle);
+focusSync();
+}
+document.addEventListener('fullscreenchange', function () {
+if (!focusActive()) releaseOrientation();
+focusSync();
+});
+document.addEventListener('webkitfullscreenchange', function () {
+releaseOrientation();
+focusSync();
+});
+document.addEventListener('visibilitychange', function () {
+if (document.visibilityState === 'visible') {
+if (!focusActive()) releaseOrientation();
+if (focusArmed) grabWake();
+}
+});
+window.addEventListener('orientationchange', releaseOrientation);
 document.addEventListener('DOMContentLoaded', init);
 window.addEventListener('beforeunload', doSaveState);
 })();
