@@ -3806,33 +3806,24 @@ try { if (wakeLock) wakeLock.release(); } catch (e) {}
 wakeLock = null;
 }
 async function enterFocus() {
-var el = document.documentElement;
+if (!canFull) return false;
+const el = document.documentElement;
 try {
 if (!focusActive()) {
 if (el.requestFullscreen) await el.requestFullscreen({ navigationUI: 'hide' });
 else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
 }
 } catch (e) {}
-try {
-if (screen.orientation && screen.orientation.lock) {
-await screen.orientation.lock('landscape');
-}
-} catch (e) {}
-document.documentElement.classList.add('bpl-focus');
-if (focusArmed) grabWake();
+document.documentElement.classList.toggle('wnl-focus', state.focus);
+if (state.focus) grabWake();
 focusSync();
 return focusActive();
 }
 function exitFocus() {
-try {
-if (document.exitFullscreen && document.fullscreenElement) document.exitFullscreen();
-} catch (e) {}
-try {
-if (document.webkitExitFullscreen && document.webkitFullscreenElement) document.webkitExitFullscreen();
-} catch (e) {}
-document.documentElement.classList.remove('bpl-focus');
+try { if (document.exitFullscreen && document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
+try { if (document.webkitExitFullscreen && document.webkitFullscreenElement) document.webkitExitFullscreen(); } catch (e) {}
+document.documentElement.classList.remove('wnl-focus');
 dropWake();
-releaseOrientation();
 focusSync();
 }
 function focusSync() {
@@ -3873,21 +3864,18 @@ document.documentElement.appendChild(b);
 b.addEventListener('click', focusToggle);
 focusSync();
 }
-document.addEventListener('fullscreenchange', function () {
+document.addEventListener('fullscreenchange', function () { focusSync(); });
 if (!focusActive()) releaseOrientation();
 focusSync();
 });
-document.addEventListener('webkitfullscreenchange', function () {
-releaseOrientation();
+document.addEventListener('webkitfullscreenchange', function () { focusSync(); });
 focusSync();
 });
 document.addEventListener('visibilitychange', function () {
 if (document.visibilityState === 'visible') {
-if (!focusActive()) releaseOrientation();
-if (focusArmed) grabWake();
+if (state.focus) grabWake();
 }
 });
-window.addEventListener('orientationchange', releaseOrientation);
 document.addEventListener('DOMContentLoaded', init);
 window.addEventListener('beforeunload', doSaveState);
 })();
