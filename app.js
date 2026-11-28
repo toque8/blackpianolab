@@ -3837,8 +3837,7 @@ var coarse = false;
 try { if (matchMedia('(pointer: coarse)').matches) coarse = true; } catch (e) {}
 var ua = navigator.userAgent || '';
 var mobile = /Android|iPhone|iPad|iPod|Mobile/i.test(ua);
-var small = Math.min(window.screen.width || 10000, window.screen.height || 10000) < 900;
-if (!coarse && !mobile && !small) return;
+if (!coarse && !mobile) return;
 var b = document.createElement('button');
 b.id = 'focusBtn';
 b.type = 'button';
