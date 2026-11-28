@@ -1,0 +1,304 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#12100e">
+<title>Black Piano Lab</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<header class="header">
+<div class="logo">
+<span class="logo-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v9M11 4v9M15 4v9M19 4v9" stroke-width="1.2"/><path d="M6 4h2v6H6zM10 4h2v6h-2zM14 4h2v6h-2zM18 4h2v6h-2z" fill="currentColor" stroke="none"/></svg></span>
+<span>Black Piano Lab</span>
+</div>
+<div class="header-right">
+<div class="tabs" role="tablist">
+<button class="tab active" data-tab="synth" role="tab" aria-selected="true" data-i18n="tabSynth">Синтез</button>
+<button class="tab" data-tab="seq" role="tab" aria-selected="false" data-i18n="tabSeq">Секвенсор</button>
+<button class="tab" data-tab="sampler" role="tab" aria-selected="false" data-i18n="tabSampler">Сэмплер</button>
+<button class="tab" data-tab="mixer" role="tab" aria-selected="false" data-i18n="tabMixer">Микшер</button>
+</div>
+<div class="lang-toggle">
+<button class="lang-btn active" data-lang="ru">RU</button>
+<button class="lang-btn" data-lang="en">EN</button>
+</div>
+</div>
+</header>
+
+<main class="main-scroll">
+
+<div class="workspace" id="workspaceSynth">
+<aside class="panel sidebar">
+<div class="section">
+<div class="section-label" data-i18n="oscillator">Осциллятор</div>
+<div class="wave-select" id="waveSelectSynth">
+<button class="wave-btn active" data-wave="piano" title="Piano"><svg viewBox="0 0 32 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 10 C3 2 5 2 7 10 C9 16 11 16 13 10 C15 5 17 5 19 10 C21 13 23 13 25 10 C27 8 29 8 31 10"/></svg></button>
+<button class="wave-btn" data-wave="guitar" title="Guitar"><svg viewBox="0 0 32 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 10 L4 3 L7 15 L10 5 L13 13 L16 7 L19 12 L22 8 L25 11 L28 9 L31 10"/></svg></button>
+<button class="wave-btn" data-wave="harmonica" title="Harmonica"><svg viewBox="0 0 32 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 14 L1 6 L6 6 L6 14 L11 14 L11 6 L16 6 L16 14 L21 14 L21 6 L26 6 L26 14 L31 14"/></svg></button>
+<button class="wave-btn" data-wave="bass" title="Bass"><svg viewBox="0 0 32 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 10 Q8 -2 16 10 Q24 22 31 10"/></svg></button>
+</div>
+</div>
+<div class="section">
+<div class="section-label" data-i18n="octave">Октава</div>
+<select class="select" id="synOctave">
+<option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4" selected>4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option>
+</select>
+</div>
+<div class="section">
+<div class="section-label" data-i18n="filter">Фильтр</div>
+<div class="param-row"><span class="param-label" data-i18n="cutoff">Частота</span><input type="range" class="slider" id="filterFreq" min="0" max="1000" step="1" value="754"><span class="param-value" id="filterFreqVal">4000 Гц</span></div>
+<div class="param-row"><span class="param-label" data-i18n="resonance">Резонанс</span><input type="range" class="slider" id="filterQ" min="0.1" max="20" step="0.1" value="1"><span class="param-value" id="filterQVal">1.0</span></div>
+<div class="param-row"><span class="param-label" data-i18n="filterEnv">Яркость</span><input type="range" class="slider" id="filterEnv" min="0" max="100" step="1" value="0"><span class="param-value" id="filterEnvVal">0%</span></div>
+</div>
+<div class="section">
+<div class="section-label" data-i18n="dynamics">Динамика</div>
+<div class="param-row"><span class="param-label" data-i18n="attack">Атака</span><input type="range" class="slider" id="attack" min="1" max="1500" step="1" value="10"><span class="param-value" id="attackVal">10 мс</span></div>
+<div class="param-row"><span class="param-label" data-i18n="release">Затухание</span><input type="range" class="slider" id="release" min="10" max="4000" step="10" value="300"><span class="param-value" id="releaseVal">300 мс</span></div>
+<div class="param-row"><span class="param-label" data-i18n="detuneLabel">Тонкая настройка</span><input type="range" class="slider" id="detune" min="-100" max="100" step="1" value="0"><span class="param-value" id="detuneVal">0</span></div>
+</div>
+<div class="section">
+<div class="section-label" data-i18n="fxTitle">Эффекты</div>
+<div class="param-row"><span class="param-label" data-i18n="gain">Усиление</span><input type="range" class="slider" id="synFxGain" min="0" max="200" step="1" value="100"><span class="param-value" id="synFxGainVal">100%</span></div>
+<div class="param-row"><span class="param-label" data-i18n="fxReverb">Реверб</span><input type="range" class="slider" id="synFxReverb" min="0" max="100" step="1" value="0"><span class="param-value" id="synFxReverbVal">0%</span></div>
+<div class="param-row"><span class="param-label" data-i18n="fxDelay">Дилей</span><input type="range" class="slider" id="synFxDelay" min="0" max="100" step="1" value="0"><span class="param-value" id="synFxDelayVal">0%</span></div>
+<div class="param-row"><span class="param-label" data-i18n="fxDelayTime">Задержка</span><input type="range" class="slider" id="synFxDelayTime" min="20" max="1000" step="10" value="250"><span class="param-value" id="synFxDelayTimeVal">250 мс</span></div>
+<div class="param-row"><span class="param-label" data-i18n="fxDistort">Дисторшн</span><input type="range" class="slider" id="synFxDistort" min="0" max="100" step="1" value="0"><span class="param-value" id="synFxDistortVal">0%</span></div>
+<div class="param-row"><span class="param-label" data-i18n="chorus">Хорус</span><input type="range" class="slider" id="synFxChorus" min="0" max="100" step="1" value="0"><span class="param-value" id="synFxChorusVal">0%</span></div>
+</div>
+<div class="section export-block">
+<div class="section-label" data-i18n="exportRec">Экспорт записи</div>
+<label class="check-row"><input type="checkbox" id="synthNormalize"><span data-i18n="normalize">Нормализация</span></label>
+<div class="btn-row">
+<button class="btn-secondary compact-btn" id="synthDlWav" disabled data-i18n="dlWav">Скачать WAV</button>
+<button class="btn-secondary compact-btn" id="synthDlMp3" disabled data-i18n="dlMp3">Скачать MP3</button>
+</div>
+<div class="param-row"><span class="param-label" data-i18n="mp3Rate">Битрейт</span><select class="select" id="synthMp3Rate"><option value="128">128 kbps</option><option value="192">192 kbps</option><option value="256">256 kbps</option><option value="320">320 kbps</option></select></div>
+</div>
+</aside>
+<section class="panel stage">
+<div class="stage-header"><span class="stage-label" data-i18n="oscilloscope">Осциллограф</span><span class="stage-meta" id="voiceCount">Голосов: 0</span></div>
+<div class="visualizer"><canvas id="waveCanvas"></canvas></div>
+<div class="player">
+<button class="rec-round" id="synthRecBtn" data-i18n-title="record" title="Записать"><span class="rec-dot"></span></button>
+<button class="play-btn" id="synthPlayBtn" disabled data-i18n-title="play" title="Воспроизвести"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></button>
+<button class="loop-btn" id="synthLoopBtn" title="Loop"><svg viewBox="0 0 24 24" width="15" height="15"><path d="M17 2l4 4-4 4M3 11v-1a4 4 0 014-4h14M7 22l-4-4 4-4M21 13v1a4 4 0 01-4 4H3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+<input type="range" class="seek" id="synthSeek" min="0" max="1000" step="1" value="0" disabled>
+<span class="time" id="synthTime">0:00 / 0:00</span>
+</div>
+<div class="synth-tools">
+<span class="sampler-sel-info" id="synthSelInfo">—</span>
+<button class="mini-btn" id="synthDelSelBtn" data-i18n="delSel">Удалить выделенное</button>
+<button class="mini-btn" id="synthUndoBtn" data-i18n="undo">Отмена</button>
+<button class="mini-btn" id="synthClearBtn" data-i18n="clear">Очистить</button>
+</div>
+</section>
+</div>
+
+<div class="workspace hidden" id="workspaceSeq">
+<aside class="panel sidebar">
+<div class="section">
+<div class="section-label" data-i18n="octave">Октава</div>
+<select class="select" id="seqOctave">
+<option value="2">2</option><option value="3">3</option><option value="4" selected>4</option><option value="5">5</option><option value="6">6</option>
+</select>
+</div>
+<div class="section">
+<div class="section-label"><span data-i18n="steps">Шаги</span><span class="range-hint">1–64</span></div>
+<div class="param-row"><span class="param-label" data-i18n="steps">Шаги</span><input type="range" class="slider" id="seqSteps" min="1" max="64" step="1" value="16"><span class="param-value" id="seqStepsVal">16</span></div>
+</div>
+<div class="section">
+<div class="section-label" data-i18n="tempo">Скорость</div>
+<div class="param-row"><span class="param-label">BPM</span><input type="range" class="slider" id="seqBpm" min="40" max="240" step="1" value="120"><span class="param-value" id="seqBpmVal">120</span></div>
+</div>
+<div class="section">
+<div class="section-label" data-i18n="oscillator">Осциллятор</div>
+<div class="wave-select" id="waveSelectSeq">
+<button class="wave-btn active" data-wave="piano" title="Piano"><svg viewBox="0 0 32 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 10 C3 2 5 2 7 10 C9 16 11 16 13 10 C15 5 17 5 19 10 C21 13 23 13 25 10 C27 8 29 8 31 10"/></svg></button>
+<button class="wave-btn" data-wave="guitar" title="Guitar"><svg viewBox="0 0 32 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 10 L4 3 L7 15 L10 5 L13 13 L16 7 L19 12 L22 8 L25 11 L28 9 L31 10"/></svg></button>
+<button class="wave-btn" data-wave="harmonica" title="Harmonica"><svg viewBox="0 0 32 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 14 L1 6 L6 6 L6 14 L11 14 L11 6 L16 6 L16 14 L21 14 L21 6 L26 6 L26 14 L31 14"/></svg></button>
+<button class="wave-btn" data-wave="bass" title="Bass"><svg viewBox="0 0 32 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 10 Q8 -2 16 10 Q24 22 31 10"/></svg></button>
+</div>
+</div>
+<div class="section">
+<div class="section-label" data-i18n="fxTitle">Эффекты</div>
+<div class="param-row"><span class="param-label" data-i18n="gain">Усиление</span><input type="range" class="slider" id="seqGain" min="0" max="200" step="1" value="100"><span class="param-value" id="seqGainVal">100%</span></div>
+<div class="param-row"><span class="param-label" data-i18n="fxReverb">Реверб</span><input type="range" class="slider" id="seqReverb" min="0" max="100" step="1" value="0"><span class="param-value" id="seqReverbVal">0%</span></div>
+<div class="param-row"><span class="param-label" data-i18n="fxDelay">Дилей</span><input type="range" class="slider" id="seqDelay" min="0" max="100" step="1" value="0"><span class="param-value" id="seqDelayVal">0%</span></div>
+<div class="param-row"><span class="param-label" data-i18n="fxDelayTime">Задержка</span><input type="range" class="slider" id="seqDelayTime" min="20" max="1000" step="10" value="250"><span class="param-value" id="seqDelayTimeVal">250 мс</span></div>
+<div class="param-row"><span class="param-label" data-i18n="fxDistort">Дисторшн</span><input type="range" class="slider" id="seqDistort" min="0" max="100" step="1" value="0"><span class="param-value" id="seqDistortVal">0%</span></div>
+<div class="param-row"><span class="param-label" data-i18n="chorus">Хорус</span><input type="range" class="slider" id="seqChorus" min="0" max="100" step="1" value="0"><span class="param-value" id="seqChorusVal">0%</span></div>
+</div>
+<div class="section export-block">
+<div class="section-label" data-i18n="exportTitle">Экспорт</div>
+<label class="check-row"><input type="checkbox" id="seqNormalize"><span data-i18n="normalize">Нормализация</span></label>
+<div class="btn-row">
+<button class="btn-secondary compact-btn" id="seqDlWav" data-i18n="dlWav">Скачать WAV</button>
+<button class="btn-secondary compact-btn" id="seqDlMp3" data-i18n="dlMp3">Скачать MP3</button>
+</div>
+<div class="param-row"><span class="param-label" data-i18n="mp3Rate">Битрейт</span><select class="select" id="seqMp3Rate"><option value="128">128 kbps</option><option value="192">192 kbps</option><option value="256">256 kbps</option><option value="320">320 kbps</option></select></div>
+</div>
+</aside>
+<section class="panel stage">
+<div class="stage-header"><span class="stage-label" data-i18n="tabSeq">Секвенсор</span><span class="stage-meta" id="seqStepIndicator">○</span></div>
+<div class="seq-grid" id="seqGrid"></div>
+<div class="seq-under">
+<button class="play-btn" id="seqPlayBtn2" data-i18n-title="play" title="Воспроизвести"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></button>
+<button class="loop-btn active" id="seqLoopBtn" title="Loop"><svg viewBox="0 0 24 24" width="15" height="15"><path d="M17 2l4 4-4 4M3 11v-1a4 4 0 014-4h14M7 22l-4-4 4-4M21 13v1a4 4 0 01-4 4H3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+<button class="mini-btn" id="seqStopBtn" data-i18n="stop">Остановить</button>
+<button class="mini-btn" id="seqClearBtn" data-i18n="clear">Очистить</button>
+<span class="player-spacer"></span>
+<span class="rec-status" id="seqRecStatus"></span>
+<button class="rec-round" id="seqRecBtn" data-i18n-title="record" title="Записать"><span class="rec-dot"></span></button>
+</div>
+</section>
+</div>
+
+<div class="workspace hidden" id="workspaceSampler">
+<aside class="panel sidebar">
+<div class="section">
+<div class="section-label" data-i18n="upload">Загрузка</div>
+<div class="upload-mini" id="samplerUpload">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+<span id="samplerFileName" data-i18n="chooseFile">Выбрать аудиофайл</span>
+</div>
+<input type="file" class="sr-file" id="samplerFileInput" accept="audio/*">
+</div>
+<div class="section">
+<div class="section-label" data-i18n="micRecord">Запись с микрофона</div>
+<div class="rec-row">
+<button class="rec-round" id="samplerRecBtn" data-i18n-title="record" title="Записать"><span class="rec-dot"></span></button>
+</div>
+</div>
+<div class="section">
+<div class="section-label" data-i18n="waveTitle">Волна</div>
+<div class="wave-select" id="waveSelectSampler">
+<button class="wave-btn active" data-wave="piano" title="Piano"><svg viewBox="0 0 32 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 10 C3 2 5 2 7 10 C9 16 11 16 13 10 C15 5 17 5 19 10 C21 13 23 13 25 10 C27 8 29 8 31 10"/></svg></button>
+<button class="wave-btn" data-wave="guitar" title="Guitar"><svg viewBox="0 0 32 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 10 L4 3 L7 15 L10 5 L13 13 L16 7 L19 12 L22 8 L25 11 L28 9 L31 10"/></svg></button>
+<button class="wave-btn" data-wave="harmonica" title="Harmonica"><svg viewBox="0 0 32 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 14 L1 6 L6 6 L6 14 L11 14 L11 6 L16 6 L16 14 L21 14 L21 6 L26 6 L26 14 L31 14"/></svg></button>
+<button class="wave-btn" data-wave="bass" title="Bass"><svg viewBox="0 0 32 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 10 Q8 -2 16 10 Q24 22 31 10"/></svg></button>
+</div>
+<div class="param-row"><span class="param-label" data-i18n="octave">Октава</span><select class="select" id="smpOctave"><option value="2">2</option><option value="3">3</option><option value="4" selected>4</option><option value="5">5</option><option value="6">6</option></select></div>
+<button class="btn-primary" id="smpGenBtn" data-i18n="genSample">Создать сэмпл</button>
+</div>
+<div class="section">
+<div class="section-label" data-i18n="samples">Сэмплы</div>
+<div class="sampler-list" id="samplerList"><div class="hint">Загрузите или запишите звук</div></div>
+</div>
+<div class="section">
+<div class="section-label" data-i18n="speed">Скорость</div>
+<div class="param-row"><span class="param-label" data-i18n="speed">Скорость</span><input type="range" class="slider" id="smpSpeed" min="25" max="400" step="1" value="100"><span class="param-value" id="smpSpeedVal">100%</span></div>
+</div>
+<div class="section">
+<div class="section-label" data-i18n="fxTitle">Эффекты</div>
+<div class="param-row"><span class="param-label" data-i18n="gain">Усиление</span><input type="range" class="slider" id="smpGain" min="0" max="200" step="1" value="100"><span class="param-value" id="smpGainVal">100%</span></div>
+<div class="param-row"><span class="param-label" data-i18n="fxReverb">Реверб</span><input type="range" class="slider" id="smpReverb" min="0" max="100" step="1" value="0"><span class="param-value" id="smpReverbVal">0%</span></div>
+<div class="param-row"><span class="param-label" data-i18n="fxDelay">Дилей</span><input type="range" class="slider" id="smpDelay" min="0" max="100" step="1" value="0"><span class="param-value" id="smpDelayVal">0%</span></div>
+<div class="param-row"><span class="param-label" data-i18n="fxDelayTime">Задержка</span><input type="range" class="slider" id="smpDelayTime" min="20" max="1000" step="10" value="250"><span class="param-value" id="smpDelayTimeVal">250 мс</span></div>
+<div class="param-row"><span class="param-label" data-i18n="fxDistort">Дисторшн</span><input type="range" class="slider" id="smpDistort" min="0" max="100" step="1" value="0"><span class="param-value" id="smpDistortVal">0%</span></div>
+<div class="param-row"><span class="param-label" data-i18n="chorus">Хорус</span><input type="range" class="slider" id="smpChorus" min="0" max="100" step="1" value="0"><span class="param-value" id="smpChorusVal">0%</span></div>
+<div class="btn-row">
+<button class="mini-btn" id="smpReset" data-i18n="reset">Сброс</button>
+<button class="mini-btn" id="smpUndo" data-i18n="undo">Отмена</button>
+</div>
+</div>
+<div class="section export-block">
+<div class="section-label" data-i18n="exportTitle">Экспорт</div>
+<label class="check-row"><input type="checkbox" id="smpNormalize"><span data-i18n="normalize">Нормализация</span></label>
+<div class="btn-row">
+<button class="btn-secondary compact-btn" id="smpDlWav" disabled data-i18n="dlWav">Скачать WAV</button>
+<button class="btn-secondary compact-btn" id="smpDlMp3" disabled data-i18n="dlMp3">Скачать MP3</button>
+</div>
+<div class="param-row"><span class="param-label" data-i18n="mp3Rate">Битрейт</span><select class="select" id="smpMp3Rate"><option value="128">128 kbps</option><option value="192">192 kbps</option><option value="256">256 kbps</option><option value="320">320 kbps</option></select></div>
+</div>
+</aside>
+<section class="panel stage">
+<div class="stage-header"><span class="stage-label" data-i18n="tabSampler">Сэмплер</span><span class="stage-meta" id="samplerInfo">—</span></div>
+<div class="visualizer"><canvas id="samplerCanvas"></canvas></div>
+<div class="sampler-toolbar">
+<button class="mini-btn" id="smpZoomOut" title="−">−</button>
+<button class="mini-btn" id="smpZoomIn" title="+">+</button>
+<button class="mini-btn" id="smpZoomFit" data-i18n="zoomFit">Вся волна</button>
+<button class="mini-btn" id="smpDelSel" data-i18n="delSel">Удалить выделенное</button>
+<button class="mini-btn" id="smpSelClear" data-i18n="clearWave">Очистить</button>
+<button class="mini-btn" id="smpUndoBuf" data-i18n="undo">Отмена</button>
+<span class="sampler-sel-info" id="smpSelInfo">—</span>
+</div>
+<div class="player">
+<button class="play-btn" id="samplerPlayBtn" disabled data-i18n-title="play" title="Воспроизвести"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></button>
+<button class="loop-btn" id="samplerLoopBtn" title="Loop"><svg viewBox="0 0 24 24" width="15" height="15"><path d="M17 2l4 4-4 4M3 11v-1a4 4 0 014-4h14M7 22l-4-4 4-4M21 13v1a4 4 0 01-4 4H3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+<input type="range" class="seek" id="samplerSeek" min="0" max="1000" step="1" value="0" disabled>
+<span class="time" id="samplerTime">0:00 / 0:00</span>
+</div>
+</section>
+</div>
+
+<div class="workspace hidden" id="workspaceMixer">
+<aside class="panel sidebar">
+<div class="section">
+<div class="section-label" data-i18n="tracks">Дорожки</div>
+<button class="btn-secondary" id="mixAddTrack" data-i18n="addTrack">+ Добавить дорожку</button>
+</div>
+<div class="section">
+<div class="section-label" data-i18n="masterVolume">Общий звук</div>
+<div class="param-row"><span class="param-label" data-i18n="volume">Громкость</span><input type="range" class="slider" id="mixGain" min="0" max="150" step="1" value="100"><span class="param-value" id="mixGainVal">100%</span></div>
+</div>
+<div class="section">
+<div class="section-label" data-i18n="masterTempo">Скорость мастера</div>
+<div class="param-row"><span class="param-label">BPM</span><input type="range" class="slider" id="mixBpm" min="40" max="240" step="1" value="120"><span class="param-value" id="mixBpmVal">120</span></div>
+</div>
+<div class="section">
+<div class="section-label" data-i18n="masterFx">Мастер-эффекты</div>
+<div class="param-row"><span class="param-label" data-i18n="fxReverb">Реверб</span><input type="range" class="slider" id="mixFxReverb" min="0" max="100" step="1" value="0"><span class="param-value" id="mixFxReverbVal">0%</span></div>
+<div class="param-row"><span class="param-label" data-i18n="fxDelay">Дилей</span><input type="range" class="slider" id="mixFxDelay" min="0" max="100" step="1" value="0"><span class="param-value" id="mixFxDelayVal">0%</span></div>
+<div class="param-row"><span class="param-label" data-i18n="fxDistort">Дисторшн</span><input type="range" class="slider" id="mixFxDistort" min="0" max="100" step="1" value="0"><span class="param-value" id="mixFxDistortVal">0%</span></div>
+<div class="param-row"><span class="param-label" data-i18n="chorus">Хорус</span><input type="range" class="slider" id="mixFxChorus" min="0" max="100" step="1" value="0"><span class="param-value" id="mixFxChorusVal">0%</span></div>
+</div>
+<div class="section export-block">
+<div class="section-label" data-i18n="exportTitle">Экспорт</div>
+<label class="check-row"><input type="checkbox" id="mixNormalize"><span data-i18n="normalize">Нормализация</span></label>
+<div class="btn-row">
+<button class="btn-secondary compact-btn" id="mixDlWav" data-i18n="dlWav">Скачать WAV</button>
+<button class="btn-secondary compact-btn" id="mixDlMp3" data-i18n="dlMp3">Скачать MP3</button>
+</div>
+<div class="param-row"><span class="param-label" data-i18n="mp3Rate">Битрейт</span><select class="select" id="mixMp3Rate"><option value="128">128 kbps</option><option value="192">192 kbps</option><option value="256">256 kbps</option><option value="320">320 kbps</option></select></div>
+</div>
+</aside>
+<section class="panel stage">
+<div class="stage-header"><span class="stage-label" data-i18n="tabMixer">Микшер</span><span class="stage-meta" id="mixInfo">—</span></div>
+<div class="mix-rack" id="mixTracks"></div>
+<div class="player">
+<button class="play-btn" id="mixPlayBtn2" data-i18n-title="play" title="Воспроизвести"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></button>
+<button class="loop-btn" id="mixLoopBtn" title="Loop"><svg viewBox="0 0 24 24" width="15" height="15"><path d="M17 2l4 4-4 4M3 11v-1a4 4 0 014-4h14M7 22l-4-4 4-4M21 13v1a4 4 0 01-4 4H3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+<button class="mini-btn" id="mixStopBtn" data-i18n="stop">Остановить</button>
+<span class="player-spacer"></span>
+<span class="time" id="mixTime">0:00 / 0:00</span>
+</div>
+</section>
+</div>
+
+<footer class="footer"><span>Black Piano Lab · v1.0</span><span>Web Audio</span></footer>
+</main>
+
+<div class="keyboard-wrap">
+<div class="keyboard-info">
+<span id="octaveDisplay">C4 – F5</span>
+<div class="keyboard-controls">
+<button class="kbd-ctrl-btn" id="octaveDown" title="Octave −">−</button>
+<button class="kbd-ctrl-btn" id="octaveUp" title="Octave +">+</button>
+<button class="kbd-toggle" id="kbdToggle" title="Keyboard">▾</button>
+</div>
+</div>
+<div class="keyboard" id="keyboard"></div>
+</div>
+
+<script src="./mp3-encoder.js"></script>
+<script src="./app.js"></script>
+<script>
+if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('./sw.js').catch(function () {}); }); }
+</script>
+</body>
+</html>
