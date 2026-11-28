@@ -3865,8 +3865,8 @@ b.addEventListener('click', focusToggle);
 focusSync();
 }
 document.addEventListener('fullscreenchange', function () { focusSync(); });
-if (!focusActive()) releaseOrientation();
-focusSync();
+document.addEventListener('webkitfullscreenchange', function () { focusSync(); });
+document.addEventListener('webkitfullscreenchange', function () { focusSync(); });
 });
 document.addEventListener('webkitfullscreenchange', function () { focusSync(); });
 document.addEventListener('visibilitychange', function () {
