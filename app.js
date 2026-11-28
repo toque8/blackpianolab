@@ -3869,7 +3869,6 @@ if (!focusActive()) releaseOrientation();
 focusSync();
 });
 document.addEventListener('webkitfullscreenchange', function () { focusSync(); });
-focusSync();
 });
 document.addEventListener('visibilitychange', function () {
 if (document.visibilityState === 'visible') {
